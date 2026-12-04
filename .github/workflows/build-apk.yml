@@ -24,26 +24,31 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK sozlash
-        uses: android-actions/setup-android@v3
-
-      - name: Veb fayllarni tayyorlash va Capacitor o'rnatish
+      - name: Fayllarni tekshirish va veb papkani tayyorlash
         run: |
+          ls -la
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json OK')"
+          node -e "JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8')); console.log('capacitor.config.json OK')"
           mkdir -p www
           cp index.html style.css app.js www/
-          npm install
+
+      - name: Capacitor va Android loyihasini yaratish
+        run: |
+          npm install --no-audit --no-fund
+          rm -rf android
           npx cap add android
-          npx cap sync android
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Debug APK faylini yig'ish
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Tayyor APK faylini yuklash
         uses: actions/upload-artifact@v4
         with:
           name: UniGlass-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+ 
 
