@@ -1,1 +1,49 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodlarni yuklab olish
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 o'rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 o'rnatish
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK sozlash
+        uses: android-actions/setup-android@v3
+
+      - name: Veb fayllarni tayyorlash va Capacitor o'rnatish
+        run: |
+          mkdir -p www
+          cp index.html style.css app.js www/
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Debug APK faylini yig'ish
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Tayyor APK faylini yuklash
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniGlass-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
 
