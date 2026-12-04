@@ -1,1 +1,631 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UniGlass — Universitet Raqamli Platformasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .sync-pill {
+      padding: 5px 9px;
+      border-radius: 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .sync-online { color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
+    .sync-offline { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+  </style>
+</head>
+<body>
+  <!-- Jonli Suyuq Shisha (Liquid Glass) Orqa Fon -->
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
+  <!-- 1. KIRISH VA RO'YXATDAN O'TISH EKRANI -->
+  <section id="auth-screen" class="auth-container">
+    <div class="glass-card auth-card">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>UniGlass</h1>
+          <p>Universitet Aqlli Ekotizimi</p>
+        </div>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="glass-segmented">
+        <button type="button" id="tab-login" class="seg-btn active" onclick="switchAuthTab('login')">Kirish</button>
+        <button type="button" id="tab-register" class="seg-btn" onclick="switchAuthTab('register')">Ro'yxatdan o'tish</button>
+      </div>
+
+      <div id="auth-alert" class="alert-box hidden"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label for="login-username">Login</label>
+          <div class="glass-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input type="text" id="login-username" placeholder="Loginingizni kiriting" required autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="login-password">Parol</label>
+          <div class="glass-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input type="password" id="login-password" placeholder="Parolingizni kiriting" required autocomplete="current-password" />
+            <button type="button" class="eye-btn" onclick="togglePassVisibility('login-password')">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="glass-btn-primary">
+          <span>Tizimga kirish</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <div class="demo-hint">
+          Yangi talaba bo‘lsangiz <b>Ro‘yxatdan o‘tish</b> bo‘limiga o‘ting.
+        </div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label for="reg-firstname">Ism</label>
+            <div class="glass-input-wrap">
+              <input type="text" id="reg-firstname" placeholder="Masalan: Jamshidbek" required />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="reg-lastname">Familiya</label>
+            <div class="glass-input-wrap">
+              <input type="text" id="reg-lastname" placeholder="Masalan: Ahatjonov" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label for="reg-faculty">Fakultet</label>
+            <div class="glass-input-wrap">
+              <input type="text" id="reg-faculty" placeholder="Matematika" required />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="reg-group">Guruh</label>
+            <div class="glass-input-wrap">
+              <input type="text" id="reg-group" placeholder="MAT-CU-25" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="reg-username">Login yarating</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="reg-username" placeholder="Foydalanuvchi logini" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="reg-password">Parol yarating</label>
+          <div class="glass-input-wrap">
+            <input type="password" id="reg-password" placeholder="Kamida 4 ta belgi" minlength="4" required />
+            <button type="button" class="eye-btn" onclick="togglePassVisibility('reg-password')">👁️</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="reg-confirm">Parolni tasdiqlang</label>
+          <div class="glass-input-wrap">
+            <input type="password" id="reg-confirm" placeholder="Parolni qayta kiriting" minlength="4" required />
+            <button type="button" class="eye-btn" onclick="togglePassVisibility('reg-confirm')">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="glass-btn-primary">
+          <span>Akkaunt ochish va kirish</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. ASOSIY ILOVA INTERFEYSI -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Yuqori Liquid Glass Header -->
+    <header class="glass-header">
+      <div class="header-user">
+        <div class="avatar-ring" id="header-avatar">AJ</div>
+        <div>
+          <div class="header-title-row">
+            <h2 id="header-fullname">Talaba</h2>
+            <span id="admin-badge" class="admin-pill hidden">ADMIN</span>
+          </div>
+          <p id="header-meta">Fakultet • Guruh</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="cloud-status" class="sync-pill sync-offline">● Kesh</span>
+        <div class="live-clock-pill" id="live-clock">00:00</div>
+        <button class="icon-glass-btn" onclick="handleLogout()" title="Chiqish">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Kontent Maydoni -->
+    <main class="main-content">
+      <!-- BO'LIM 1: DARS JADVALI VA ASOSIY EKRAN -->
+      <section id="view-schedule" class="view-section active">
+        <div class="stats-row">
+          <div class="glass-card mini-stat">
+            <span class="stat-label">Bugungi darslar</span>
+            <strong class="stat-value" id="stat-today-classes">0 ta</strong>
+          </div>
+          <div class="glass-card mini-stat">
+            <span class="stat-label">Jami fanlar</span>
+            <strong class="stat-value" id="stat-total-subjects">0 ta</strong>
+          </div>
+          <div class="glass-card mini-stat">
+            <span class="stat-label">Joriy GPA</span>
+            <strong class="stat-value accent-cyan" id="stat-saved-gpa">4.85</strong>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h3>Dars Jadvali</h3>
+            <p class="sub-text">Boshlanish va tugash vaqtlari bilan</p>
+          </div>
+          <button id="btn-add-schedule" class="glass-btn-sm admin-only hidden" onclick="openModal('modal-schedule')">
+            + Dars qo'shish
+          </button>
+        </div>
+
+        <div class="day-pills" id="day-selector">
+          <button class="day-pill active" data-day="Dushanba" onclick="selectDay('Dushanba')">Du</button>
+          <button class="day-pill" data-day="Seshanba" onclick="selectDay('Seshanba')">Se</button>
+          <button class="day-pill" data-day="Chorshanba" onclick="selectDay('Chorshanba')">Ch</button>
+          <button class="day-pill" data-day="Payshanba" onclick="selectDay('Payshanba')">Pa</button>
+          <button class="day-pill" data-day="Juma" onclick="selectDay('Juma')">Ju</button>
+          <button class="day-pill" data-day="Shanba" onclick="selectDay('Shanba')">Sh</button>
+        </div>
+
+        <div id="schedule-list" class="cards-stack"></div>
+
+        <div class="section-header mt-24">
+          <div>
+            <h3>Universitet E'lonlari</h3>
+            <p class="sub-text">Dekanat va ma'muriyat xabarlari</p>
+          </div>
+          <button id="btn-add-news" class="glass-btn-sm admin-only hidden" onclick="openModal('modal-news')">
+            + E'lon
+          </button>
+        </div>
+        <div id="news-list" class="cards-stack"></div>
+      </section>
+
+      <!-- BO'LIM 2: FANLAR RO'YXATI VA PDF FAYLLAR -->
+      <section id="view-subjects" class="view-section hidden">
+        <div id="subjects-overview">
+          <div class="section-header">
+            <div>
+              <h3>Fanlar Ro'yxati</h3>
+              <p class="sub-text">PDF ma'ruza va qo'llanmalarni tanlang</p>
+            </div>
+            <button id="btn-add-subject" class="glass-btn-sm admin-only hidden" onclick="openModal('modal-subject')">
+              + Fan qo'shish
+            </button>
+          </div>
+
+          <div class="glass-input-wrap mb-16">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="subject-search" placeholder="Fan nomi bo'yicha qidirish..." oninput="renderSubjects()" />
+          </div>
+
+          <div id="subjects-grid" class="subjects-grid"></div>
+        </div>
+
+        <div id="subject-detail-view" class="hidden">
+          <button class="back-glass-btn" onclick="closeSubjectDetail()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            <span>Barcha fanlarga qaytish</span>
+          </button>
+
+          <div class="glass-card subject-banner mt-12">
+            <div class="subject-banner-top">
+              <div>
+                <span class="badge-pill" id="detail-subject-code">FAN-101</span>
+                <h3 id="detail-subject-name" class="mt-6">Fan nomi</h3>
+                <p id="detail-subject-teacher" class="sub-text">O'qituvchi</p>
+              </div>
+              <button id="btn-add-pdf" class="glass-btn-sm admin-only hidden" onclick="openModal('modal-pdf')">
+                + PDF yuklash
+              </button>
+            </div>
+          </div>
+
+          <div class="section-header mt-16">
+            <h4>Biriktirilgan PDF Fayllar</h4>
+            <span class="sub-text" id="detail-pdf-count">0 ta fayl</span>
+          </div>
+
+          <div id="subject-pdf-list" class="cards-stack"></div>
+        </div>
+      </section>
+
+      <!-- BO'LIM 3: GPA KALKULYATOR -->
+      <section id="view-gpa" class="view-section hidden">
+        <div class="section-header">
+          <div>
+            <h3>GPA Kalkulyator</h3>
+            <p class="sub-text">Kredit-modul tizimi bo'yicha hisoblash</p>
+          </div>
+          <button class="glass-btn-sm" onclick="addGpaRow()">+ Fan qo'shish</button>
+        </div>
+
+        <div class="glass-card gpa-hero-card">
+          <div class="gpa-ring">
+            <span class="gpa-title">UMUMIY GPA</span>
+            <strong id="gpa-result-value">0.00</strong>
+            <span class="gpa-max">/ 5.00</span>
+          </div>
+          <div class="gpa-breakdown">
+            <div class="gpa-metric">
+              <span>Jami kreditlar:</span>
+              <strong id="gpa-total-credits">0</strong>
+            </div>
+            <div class="gpa-metric">
+              <span>O'rtacha foiz:</span>
+              <strong id="gpa-avg-percent">0%</strong>
+            </div>
+            <div class="gpa-metric">
+              <span>Akademik holat:</span>
+              <strong id="gpa-status-text" class="accent-cyan">Hisoblanmoqda</strong>
+            </div>
+            <button class="glass-btn-sm mt-8" onclick="saveCurrentGpa()">Natijani saqlash</button>
+          </div>
+        </div>
+
+        <div id="gpa-rows-container" class="cards-stack mt-16"></div>
+      </section>
+
+      <!-- BO'LIM 4: PROFIL VA ADMIN MARKAZI -->
+      <section id="view-profile" class="view-section hidden">
+        <div class="glass-card student-id-card">
+          <div class="id-card-top">
+            <span class="uni-tag">UNIVERSITET RAQAMLI GUVOHNOMASI</span>
+            <span class="id-chip">HEMIS ID</span>
+          </div>
+          <div class="id-card-body">
+            <div class="id-avatar" id="profile-avatar">AJ</div>
+            <div class="id-details">
+              <h3 id="profile-fullname">Ism Familiya</h3>
+              <p>Fakultet: <strong id="profile-faculty">-</strong></p>
+              <p>Guruh: <strong id="profile-group">-</strong></p>
+              <p>Login: <strong id="profile-username">-</strong></p>
+            </div>
+          </div>
+          <div class="id-card-footer">
+            <span id="profile-student-code">ID: 2026-8841</span>
+            <span class="status-dot">● Faol talaba</span>
+          </div>
+        </div>
+
+        <div class="section-header mt-24">
+          <div>
+            <h3>Mustaqil Ishlar & Eslatmalar</h3>
+            <p class="sub-text">Topshiriqlar nazorati</p>
+          </div>
+        </div>
+        <form class="todo-add-bar" onsubmit="addStudentTask(event)">
+          <div class="glass-input-wrap">
+            <input type="text" id="new-task-input" placeholder="Yangi mustaqil ish yoki vazifa yozing..." required />
+          </div>
+          <button type="submit" class="glass-btn-primary btn-compact">+</button>
+        </form>
+        <div id="student-tasks-list" class="cards-stack mt-12"></div>
+
+        <!-- FAQAT ADMIN UCHUN BOSHQARUV PANELI -->
+        <div id="admin-control-panel" class="admin-panel hidden mt-24">
+          <div class="section-header">
+            <div>
+              <h3>Admin Boshqaruv Markazi</h3>
+              <p class="sub-text">Bulutli baza va ro'yxatdan o'tgan talabalar</p>
+            </div>
+          </div>
+          <div class="admin-quick-grid">
+            <button class="glass-card admin-action-tile" onclick="openModal('modal-schedule')">
+              <span>📅</span>
+              <strong>+ Dars jadvali</strong>
+            </button>
+            <button class="glass-card admin-action-tile" onclick="openModal('modal-subject')">
+              <span>📚</span>
+              <strong>+ Yangi fan</strong>
+            </button>
+            <button class="glass-card admin-action-tile" onclick="openModal('modal-news')">
+              <span>📢</span>
+              <strong>+ E'lon berish</strong>
+            </button>
+            <button class="glass-card admin-action-tile" onclick="syncLocalToCloudNow()">
+              <span>☁️</span>
+              <strong>Bulutga yuklash</strong>
+            </button>
+          </div>
+
+          <h4 class="mt-16 mb-8">Ro'yxatdan o'tgan talabalar (<span id="registered-users-count">0</span>)</h4>
+          <div id="registered-users-list" class="cards-stack"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PASTKI SUZUVCHI LIQUID GLASS DOCK MENYU -->
+    <nav class="floating-dock">
+      <button class="dock-item active" data-view="schedule" onclick="switchView('schedule')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Jadval</span>
+      </button>
+      <button class="dock-item" data-view="subjects" onclick="switchView('subjects')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>Fanlar</span>
+      </button>
+      <button class="dock-item" data-view="gpa" onclick="switchView('gpa')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+        </svg>
+        <span>GPA</span>
+      </button>
+      <button class="dock-item" data-view="profile" onclick="switchView('profile')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODALLAR -->
+
+  <!-- 1. PDF Ko'ruvchi Modal -->
+  <div id="modal-pdf-viewer" class="modal-backdrop hidden">
+    <div class="glass-card modal-box modal-large">
+      <div class="modal-header">
+        <h3 id="pdf-viewer-title">PDF Hujjat</h3>
+        <div class="modal-header-actions">
+          <a id="pdf-download-link" href="#" download="hujjat.pdf" class="glass-btn-sm">Yuklab olish</a>
+          <button class="icon-glass-btn" onclick="closeModal('modal-pdf-viewer')">✕</button>
+        </div>
+      </div>
+      <div class="pdf-frame-container">
+        <iframe id="pdf-viewer-frame" title="PDF Ko'ruvchi"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Admin: Dars qo'shish Modal -->
+  <div id="modal-schedule" class="modal-backdrop hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-header">
+        <h3>Yangi Dars Qo'shish</h3>
+        <button class="icon-glass-btn" onclick="closeModal('modal-schedule')">✕</button>
+      </div>
+      <form onsubmit="handleAddSchedule(event)" class="auth-form">
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label>Hafta kuni</label>
+            <div class="glass-input-wrap">
+              <select id="sch-day" required>
+                <option value="Dushanba">Dushanba</option>
+                <option value="Seshanba">Seshanba</option>
+                <option value="Chorshanba">Chorshanba</option>
+                <option value="Payshanba">Payshanba</option>
+                <option value="Juma">Juma</option>
+                <option value="Shanba">Shanba</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Dars turi</label>
+            <div class="glass-input-wrap">
+              <select id="sch-type" required>
+                <option value="Ma'ruza">Ma'ruza</option>
+                <option value="Amaliyot">Amaliyot</option>
+                <option value="Laboratoriya">Laboratoriya</option>
+                <option value="Seminar">Seminar</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Fan nomi</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="sch-subject" placeholder="Masalan: Matematik analiz" required />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label>Boshlanish vaqti</label>
+            <div class="glass-input-wrap">
+              <input type="time" id="sch-start" value="08:30" required />
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Tugash vaqti</label>
+            <div class="glass-input-wrap">
+              <input type="time" id="sch-end" value="09:50" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label>Auditoriya (Xona)</label>
+            <div class="glass-input-wrap">
+              <input type="text" id="sch-room" placeholder="Masalan: 304-xona" required />
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Guruh (ixtiyoriy)</label>
+            <div class="glass-input-wrap">
+              <input type="text" id="sch-group" placeholder="Barcha / MAT-CU-25" />
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>O'qituvchi F.I.Sh</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="sch-teacher" placeholder="Masalan: dots. Rajabboy ustoz" required />
+          </div>
+        </div>
+
+        <button type="submit" class="glass-btn-primary">Darsni jadvalga saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Admin: Fan qo'shish Modal -->
+  <div id="modal-subject" class="modal-backdrop hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-header">
+        <h3>Yangi Fan Qo'shish</h3>
+        <button class="icon-glass-btn" onclick="closeModal('modal-subject')">✕</button>
+      </div>
+      <form onsubmit="handleAddSubject(event)" class="auth-form">
+        <div class="input-group">
+          <label>Fan nomi</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="sub-name" placeholder="Masalan: Topologiya va funksional analiz" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label>Fan kodi</label>
+            <div class="glass-input-wrap">
+              <input type="text" id="sub-code" placeholder="MAT-204" required />
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Kredit miqdori</label>
+            <div class="glass-input-wrap">
+              <input type="number" id="sub-credits" value="4" min="1" max="12" required />
+            </div>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Mas'ul o'qituvchi</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="sub-teacher" placeholder="O'qituvchi ismi" required />
+          </div>
+        </div>
+        <button type="submit" class="glass-btn-primary">Fanni yaratish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Admin: Fanga PDF qo'shish Modal -->
+  <div id="modal-pdf" class="modal-backdrop hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-header">
+        <h3>Fanga PDF Fayl Qo'shish</h3>
+        <button class="icon-glass-btn" onclick="closeModal('modal-pdf')">✕</button>
+      </div>
+      <form onsubmit="handleAddPdf(event)" class="auth-form">
+        <div class="input-group">
+          <label>Hujjat sarlavhasi</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="pdf-title" placeholder="Masalan: 1-ma'ruza. Metrik fazolar" required />
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Qisqacha izoh</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="pdf-desc" placeholder="Ma'ruza matni va misollar to'plami" required />
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Telefondan PDF fayl tanlang (3.5 MB gacha)</label>
+          <div class="glass-input-wrap">
+            <input type="file" id="pdf-file-input" accept="application/pdf" />
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Yoki tayyor PDF havolasini (URL) kiriting</label>
+          <div class="glass-input-wrap">
+            <input type="url" id="pdf-url-input" placeholder="https://example.com/maruza.pdf" />
+          </div>
+        </div>
+        <button type="submit" class="glass-btn-primary">PDF faylni saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Admin: E'lon qo'shish Modal -->
+  <div id="modal-news" class="modal-backdrop hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-header">
+        <h3>Yangi E'lon Joylash</h3>
+        <button class="icon-glass-btn" onclick="closeModal('modal-news')">✕</button>
+      </div>
+      <form onsubmit="handleAddNews(event)" class="auth-form">
+        <div class="input-group">
+          <label>E'lon sarlavhasi</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="news-title" placeholder="Masalan: Oraliq nazorat jadvali" required />
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Xabar matni</label>
+          <div class="glass-input-wrap">
+            <textarea id="news-body" rows="3" placeholder="Batafsil ma'lumot kiriting..." required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="glass-btn-primary">E'lonni chop etish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
 
