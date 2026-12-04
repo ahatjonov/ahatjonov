@@ -1,1 +1,10 @@
+{
+  "appId": "uz.university.uniglass",
+  "appName": "UniGlass",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
 
